@@ -263,7 +263,10 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val saved = cameraController.captureRawPhoto(latestDeviceOrientation)
+                val saved = cameraController.captureRawPhoto(
+                    deviceOrientationDegrees = latestDeviceOrientation,
+                    saveJpeg = settingsStore.saveJpeg
+                )
                 showStatus(getString(R.string.capture_saved, saved.displayName))
             } catch (e: Exception) {
                 Log.e(TAG, "RAW capture failed", e)
@@ -381,27 +384,34 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
             val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
             val isPortrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            val edgeMarginPx = (settingsStore.controlsMarginDp * density).toInt()
 
             val badgeParams = binding.hudBadge.layoutParams as ViewGroup.MarginLayoutParams
             badgeParams.topMargin = pad16 + cutout.top
             badgeParams.marginStart = margin20 + if (isPortrait) 0 else cutout.left
             binding.hudBadge.layoutParams = badgeParams
 
+            val railParams = binding.controlRail.layoutParams as ViewGroup.MarginLayoutParams
             if (isPortrait) {
+                railParams.bottomMargin = edgeMarginPx + cutout.bottom
+                railParams.marginEnd = 0
                 binding.controlRail.setPadding(
                     pad16 + cutout.left,
                     pad16,
                     pad16 + cutout.right,
-                    pad16 + cutout.bottom
+                    pad16
                 )
             } else {
+                railParams.bottomMargin = 0
+                railParams.marginEnd = edgeMarginPx + cutout.right
                 binding.controlRail.setPadding(
                     0,
                     pad24 + cutout.top,
-                    pad16 + cutout.right,
+                    pad16,
                     pad24 + cutout.bottom
                 )
             }
+            binding.controlRail.layoutParams = railParams
             insets
         }
     }
@@ -419,10 +429,32 @@ class MainActivity : AppCompatActivity() {
             binding.levelView.stop()
         }
 
+        binding.hudBadge.visibility = if (settingsStore.showHudBadge) View.VISIBLE else View.GONE
+        applyButtonSizing(settingsStore.buttonSizeDp)
+        ViewCompat.requestApplyInsets(binding.rootLayout)
+
         val flashSupported = cameraController.cameraInfo?.flashSupported ?: true
         val activeFlash = settingsStore.flashMode
         cameraController.setFlashMode(activeFlash)
         updateFlashUi(activeFlash, flashSupported)
+    }
+
+    private fun applyButtonSizing(sizeDp: Int) {
+        val density = resources.displayMetrics.density
+        val sizePx = (sizeDp * density).toInt()
+        val iconPx = (sizePx * 0.5f).toInt()
+
+        listOf(binding.flashButton, binding.settingsButton).forEach { button ->
+            val lp = button.layoutParams
+            if (lp.width != sizePx || lp.height != sizePx) {
+                lp.width = sizePx
+                lp.height = sizePx
+                button.layoutParams = lp
+            }
+            if (button.iconSize != iconPx) {
+                button.iconSize = iconPx
+            }
+        }
     }
 
     private fun updateFlashUi(mode: SettingsStore.FlashMode, flashSupported: Boolean) {
@@ -436,12 +468,17 @@ class MainActivity : AppCompatActivity() {
         }
         binding.flashButton.setIconResource(iconRes)
 
+        val baseBadge = if (settingsStore.saveJpeg) {
+            getString(R.string.raw_jpeg_badge)
+        } else {
+            getString(R.string.raw_badge)
+        }
         binding.hudBadgeText.text = when {
-            !flashSupported || mode == SettingsStore.FlashMode.OFF -> getString(R.string.raw_badge)
+            !flashSupported || mode == SettingsStore.FlashMode.OFF -> baseBadge
             mode == SettingsStore.FlashMode.AUTO ->
-                getString(R.string.raw_badge_with_flash, getString(R.string.flash_label_auto))
+                getString(R.string.raw_badge_with_flash, baseBadge, getString(R.string.flash_badge_auto))
             else ->
-                getString(R.string.raw_badge_with_flash, getString(R.string.flash_label_on))
+                getString(R.string.raw_badge_with_flash, baseBadge, getString(R.string.flash_badge_on))
         }
     }
 

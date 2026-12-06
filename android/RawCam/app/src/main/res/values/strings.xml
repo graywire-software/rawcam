@@ -6,8 +6,11 @@
     <string name="flash_cd">Cycle flash mode</string>
     <string name="back_cd">Navigate back</string>
 
-    <string name="raw_badge">RAW • DNG</string>
-    <string name="raw_badge_with_flash">RAW • DNG  •  Flash %1$s</string>
+    <string name="raw_badge">RAW</string>
+    <string name="raw_jpeg_badge">RAW + JPEG</string>
+    <string name="raw_badge_with_flash">%1$s  •  %2$s</string>
+    <string name="flash_badge_on">FLASH</string>
+    <string name="flash_badge_auto">FLASH AUTO</string>
     <string name="flash_label_off">Off</string>
     <string name="flash_label_auto">Auto</string>
     <string name="flash_label_on">On</string>
@@ -26,6 +29,18 @@
 
     <string name="setting_auto_rotate_title">Auto-rotate camera UI</string>
     <string name="setting_auto_rotate_summary">Rotate controls, level, and RAW readout for portrait and landscape</string>
+
+    <string name="setting_hud_badge_title">File type &amp; flash indicator</string>
+    <string name="setting_hud_badge_summary">Show the status badge on the viewfinder</string>
+
+    <string name="setting_button_size_title">Button size</string>
+    <string name="setting_button_size_value">%1$d dp</string>
+
+    <string name="setting_controls_margin_title">Edge margin</string>
+    <string name="setting_controls_margin_value">%1$d dp</string>
+
+    <string name="setting_save_jpeg_title">Also export JPEG</string>
+    <string name="setting_save_jpeg_summary">Save a JPEG copy alongside each RAW (.dng) photo</string>
 
     <string name="setting_flash_title">Camera flash</string>
     <string name="setting_flash_summary">Triggers Camera2 AE precapture before saving DNG</string>

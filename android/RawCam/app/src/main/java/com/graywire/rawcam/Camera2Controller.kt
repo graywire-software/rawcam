@@ -20,7 +20,10 @@ package com.graywire.rawcam
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageFormat
+import androidx.exifinterface.media.ExifInterface
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
@@ -50,6 +53,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -193,7 +198,10 @@ class Camera2Controller(private val context: Context) {
      * Captures a full-resolution RAW sensor frame (triggering flash precapture when enabled)
      * and writes a compliant DNG file to MediaStore under Pictures/RawCam.
      */
-    suspend fun captureRawPhoto(deviceOrientationDegrees: Int): RawCaptureOutput = captureMutex.withLock {
+    suspend fun captureRawPhoto(
+        deviceOrientationDegrees: Int,
+        saveJpeg: Boolean = false
+    ): RawCaptureOutput = captureMutex.withLock {
         val info = cameraInfo ?: throw IllegalStateException("Camera not prepared")
         val device = cameraDevice ?: throw IllegalStateException("Camera device not open")
         val session = captureSession ?: throw IllegalStateException("Capture session not active")
@@ -221,7 +229,13 @@ class Camera2Controller(private val context: Context) {
                     deviceOrientationDegrees = deviceOrientationDegrees,
                     isFrontFacing = info.isFrontFacing
                 )
-                saveDngToMediaStore(info.characteristics, captured.metadata, rawImage, exifOrientation)
+                saveCaptureToMediaStore(
+                    characteristics = info.characteristics,
+                    metadata = captured.metadata,
+                    rawImage = rawImage,
+                    exifOrientation = exifOrientation,
+                    saveJpeg = saveJpeg
+                )
             }
         }
     }
@@ -404,15 +418,59 @@ class Camera2Controller(private val context: Context) {
         }
     }
 
-    private fun saveDngToMediaStore(
+    private fun saveCaptureToMediaStore(
         characteristics: CameraCharacteristics,
         metadata: TotalCaptureResult,
         rawImage: Image,
-        exifOrientation: Int
+        exifOrientation: Int,
+        saveJpeg: Boolean
     ): RawCaptureOutput {
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
-        val filename = "RAW_$timestamp.dng"
+        val dngFilename = "RAW_$timestamp.dng"
 
+        if (!saveJpeg) {
+            val dngUri = insertMediaStoreDng(dngFilename) { stream ->
+                DngCreator(characteristics, metadata).use { dngCreator ->
+                    dngCreator.setOrientation(exifOrientation)
+                    dngCreator.writeImage(stream, rawImage)
+                }
+            }
+            return RawCaptureOutput(uri = dngUri, displayName = dngFilename)
+        }
+
+        val tempDngFile = File(context.cacheDir, "temp_$timestamp.dng")
+        return try {
+            FileOutputStream(tempDngFile).use { tempOut ->
+                DngCreator(characteristics, metadata).use { dngCreator ->
+                    dngCreator.setOrientation(exifOrientation)
+                    dngCreator.writeImage(tempOut, rawImage)
+                }
+            }
+
+            val dngUri = insertMediaStoreDng(dngFilename) { stream ->
+                tempDngFile.inputStream().use { it.copyTo(stream) }
+            }
+
+            val bitmap = BitmapFactory.decodeFile(tempDngFile.absolutePath)
+            if (bitmap != null) {
+                try {
+                    val jpgFilename = "IMG_$timestamp.jpg"
+                    insertMediaStoreJpeg(jpgFilename, bitmap, exifOrientation)
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+
+            RawCaptureOutput(uri = dngUri, displayName = "$dngFilename + JPG")
+        } finally {
+            tempDngFile.delete()
+        }
+    }
+
+    private fun insertMediaStoreDng(
+        filename: String,
+        writer: (java.io.OutputStream) -> Unit
+    ): Uri {
         val resolver = context.contentResolver
         val contentValues = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
@@ -427,11 +485,46 @@ class Camera2Controller(private val context: Context) {
         try {
             val outputStream = resolver.openOutputStream(uri)
                 ?: throw IOException("Unable to open MediaStore output stream for $uri")
+            outputStream.use(writer)
 
+            val completedValues = ContentValues().apply {
+                put(MediaStore.Images.Media.IS_PENDING, 0)
+            }
+            resolver.update(uri, completedValues, null, null)
+            return uri
+        } catch (t: Throwable) {
+            resolver.delete(uri, null, null)
+            throw t
+        }
+    }
+
+    private fun insertMediaStoreJpeg(
+        filename: String,
+        bitmap: Bitmap,
+        exifOrientation: Int
+    ) {
+        val resolver = context.contentResolver
+        val contentValues = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
+            put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/RawCam")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+            ?: throw IOException("Unable to create MediaStore entry for $filename")
+
+        try {
+            val outputStream = resolver.openOutputStream(uri)
+                ?: throw IOException("Unable to open MediaStore output stream for $uri")
             outputStream.use { stream ->
-                DngCreator(characteristics, metadata).use { dngCreator ->
-                    dngCreator.setOrientation(exifOrientation)
-                    dngCreator.writeImage(stream, rawImage)
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)
+            }
+
+            resolver.openFileDescriptor(uri, "rw")?.use { pfd ->
+                ExifInterface(pfd.fileDescriptor).apply {
+                    setAttribute(ExifInterface.TAG_ORIENTATION, exifOrientation.toString())
+                    saveAttributes()
                 }
             }
 
@@ -439,7 +532,6 @@ class Camera2Controller(private val context: Context) {
                 put(MediaStore.Images.Media.IS_PENDING, 0)
             }
             resolver.update(uri, completedValues, null, null)
-            return RawCaptureOutput(uri = uri, displayName = filename)
         } catch (t: Throwable) {
             resolver.delete(uri, null, null)
             throw t

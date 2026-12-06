@@ -80,6 +80,40 @@ class SettingsActivity : AppCompatActivity() {
             binding.autoRotateSwitch.toggle()
         }
 
+        binding.hudBadgeSwitch.isChecked = settingsStore.showHudBadge
+        binding.hudBadgeSwitch.setOnCheckedChangeListener { _, isChecked ->
+            settingsStore.showHudBadge = isChecked
+        }
+        binding.hudBadgeRow.setOnClickListener {
+            binding.hudBadgeSwitch.toggle()
+        }
+
+        val initialButtonSize = settingsStore.buttonSizeDp
+        binding.buttonSizeSlider.value = initialButtonSize.toFloat()
+        binding.buttonSizeValueText.text = getString(R.string.setting_button_size_value, initialButtonSize)
+        binding.buttonSizeSlider.addOnChangeListener { _, value, _ ->
+            val dp = value.toInt()
+            settingsStore.buttonSizeDp = dp
+            binding.buttonSizeValueText.text = getString(R.string.setting_button_size_value, dp)
+        }
+
+        val initialMargin = settingsStore.controlsMarginDp
+        binding.controlsMarginSlider.value = initialMargin.toFloat()
+        binding.controlsMarginValueText.text = getString(R.string.setting_controls_margin_value, initialMargin)
+        binding.controlsMarginSlider.addOnChangeListener { _, value, _ ->
+            val dp = value.toInt()
+            settingsStore.controlsMarginDp = dp
+            binding.controlsMarginValueText.text = getString(R.string.setting_controls_margin_value, dp)
+        }
+
+        binding.saveJpegSwitch.isChecked = settingsStore.saveJpeg
+        binding.saveJpegSwitch.setOnCheckedChangeListener { _, isChecked ->
+            settingsStore.saveJpeg = isChecked
+        }
+        binding.saveJpegRow.setOnClickListener {
+            binding.saveJpegSwitch.toggle()
+        }
+
         binding.volumeShutterSwitch.isChecked = settingsStore.volumeButtonCapture
         binding.volumeShutterSwitch.setOnCheckedChangeListener { _, isChecked ->
             settingsStore.volumeButtonCapture = isChecked
