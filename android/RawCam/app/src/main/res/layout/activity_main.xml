@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <FrameLayout
+        android:id="@+id/viewfinderContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/controlRail"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.graywire.rawcam.AutoFitSurfaceView
+            android:id="@+id/viewFinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+
+    <com.graywire.rawcam.GridLinesView
+        android:id="@+id/gridLinesView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="@+id/viewfinderContainer"
+        app:layout_constraintEnd_toEndOf="@+id/viewfinderContainer"
+        app:layout_constraintStart_toStartOf="@+id/viewfinderContainer"
+        app:layout_constraintTop_toTopOf="@+id/viewfinderContainer" />
+
+    <com.graywire.rawcam.LevelView
+        android:id="@+id/levelView"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        app:layout_constraintBottom_toBottomOf="@+id/viewfinderContainer"
+        app:layout_constraintEnd_toEndOf="@+id/viewfinderContainer"
+        app:layout_constraintStart_toStartOf="@+id/viewfinderContainer"
+        app:layout_constraintTop_toTopOf="@+id/viewfinderContainer" />
+
+    <View
+        android:id="@+id/captureFlashOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="@+id/viewfinderContainer"
+        app:layout_constraintEnd_toEndOf="@+id/viewfinderContainer"
+        app:layout_constraintStart_toStartOf="@+id/viewfinderContainer"
+        app:layout_constraintTop_toTopOf="@+id/viewfinderContainer" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/hudBadge"
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="16dp"
+        app:cardBackgroundColor="@color/rawcam_hud_scrim"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:layout_constraintStart_toStartOf="@+id/viewfinderContainer"
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="@color/rawcam_hud_stroke"
+        app:strokeWidth="1dp">
+
+        <TextView
+            android:id="@+id/hudBadgeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:text="@string/raw_badge"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="@android:color/white" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/statusPill"
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:alpha="0"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/rawcam_hud_scrim"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/viewfinderContainer"
+        app:layout_constraintStart_toStartOf="@+id/viewfinderContainer"
+        app:strokeColor="@color/rawcam_hud_stroke"
+        app:strokeWidth="1dp">
+
+        <TextView
+            android:id="@+id/statusPillText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@android:color/white" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/controlRail"
+        android:layout_width="116dp"
+        android:layout_height="0dp"
+        android:paddingVertical="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/flashButton"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/flash_cd"
+            app:icon="@drawable/ic_flash_off"
+            app:iconGravity="textStart"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <FrameLayout
+            android:id="@+id/shutterContainer"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/shutter_ring" />
+
+            <ImageButton
+                android:id="@+id/captureButton"
+                android:layout_width="62dp"
+                android:layout_height="62dp"
+                android:layout_gravity="center"
+                android:background="@drawable/shutter_core"
+                android:contentDescription="@string/capture_cd"
+                android:scaleType="center" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/captureProgress"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="?attr/colorPrimary"
+                app:indicatorSize="40dp"
+                app:trackThickness="3dp" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settingsButton"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/settings_cd"
+            app:icon="@drawable/ic_settings"
+            app:iconGravity="textStart"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

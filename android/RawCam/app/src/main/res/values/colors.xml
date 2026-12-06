@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rawcam_hud_scrim">#7A000000</color>
+    <color name="rawcam_hud_stroke">#33FFFFFF</color>
+    <color name="rawcam_level_aligned">#6DD58C</color>
+</resources>

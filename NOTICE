@@ -1,0 +1,11 @@
+RawCam
+Copyright 2025-2026 Graywire Software (https://github.com/graywire-software/)
+
+This product is a derivative work based on:
+
+1. unprocess (https://github.com/reilandeubank/unprocess)
+   Licensed under the Apache License, Version 2.0.
+
+2. Android Camera2Basic Sample (https://github.com/android/camera-samples/tree/main/Camera2Basic)
+   Copyright 2020 The Android Open Source Project
+   Licensed under the Apache License, Version 2.0.

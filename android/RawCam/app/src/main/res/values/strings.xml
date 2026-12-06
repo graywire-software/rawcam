@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RawCam</string>
+    <string name="capture_cd">Capture RAW photo</string>
+    <string name="settings_cd">Open settings</string>
+    <string name="flash_cd">Cycle flash mode</string>
+    <string name="back_cd">Navigate back</string>
+
+    <string name="raw_badge">RAW • DNG</string>
+    <string name="raw_badge_with_flash">RAW • DNG  •  Flash %1$s</string>
+    <string name="flash_label_off">Off</string>
+    <string name="flash_label_auto">Auto</string>
+    <string name="flash_label_on">On</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_viewfinder">Viewfinder</string>
+    <string name="settings_section_capture">Capture &amp; Flash</string>
+    <string name="settings_section_shortcuts">Shortcuts</string>
+    <string name="settings_section_about">Camera &amp; About</string>
+
+    <string name="setting_grid_title">Grid overlay</string>
+    <string name="setting_grid_summary">Show a rule-of-thirds 3×3 alignment grid</string>
+
+    <string name="setting_level_title">Horizon level</string>
+    <string name="setting_level_summary">Show a live tilt indicator across the horizon</string>
+
+    <string name="setting_auto_rotate_title">Auto-rotate camera UI</string>
+    <string name="setting_auto_rotate_summary">Rotate controls, level, and RAW readout for portrait and landscape</string>
+
+    <string name="setting_flash_title">Camera flash</string>
+    <string name="setting_flash_summary">Triggers Camera2 AE precapture before saving DNG</string>
+    <string name="setting_flash_unavailable">Flash hardware is not available on this RAW sensor</string>
+
+    <string name="setting_volume_shutter_title">Volume button shutter</string>
+    <string name="setting_volume_shutter_summary">Use physical volume keys to take a RAW photo</string>
+
+    <string name="setting_vibrate_title">Haptic feedback</string>
+    <string name="setting_vibrate_summary">Subtle vibration on shutter press and horizon level snap</string>
+
+    <string name="setting_quick_tile_title">Quick Settings tile</string>
+    <string name="setting_quick_tile_summary">Add a RawCam shortcut button to Android Quick Settings</string>
+    <string name="setting_quick_tile_added">RawCam tile added to Quick Settings</string>
+    <string name="setting_quick_tile_already_added">RawCam tile is already in Quick Settings</string>
+
+    <string name="about_sensor_label">Active RAW sensor</string>
+    <string name="about_output_label">Output directory</string>
+    <string name="about_output_value">Pictures/RawCam (.dng)</string>
+    <string name="about_attribution_title">Open-source license</string>
+    <string name="about_attribution_summary">Apache License 2.0 • Graywire Software\nBased on Unprocess by @reilandeubank and Android Camera2Basic</string>
+
+    <string name="permission_rationale">Camera access is required to preview and capture RAW DNG photos.</string>
+    <string name="permission_denied">Camera permission denied. Grant access in system settings to use RawCam.</string>
+    <string name="no_raw_camera">No back-facing camera with Camera2 RAW_SENSOR support was found.</string>
+    <string name="capture_saved">Saved %1$s</string>
+    <string name="capture_failed">Capture failed: %1$s</string>
+</resources>
