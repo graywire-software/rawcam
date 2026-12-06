@@ -5,7 +5,7 @@
 
 **RawCam** is an open-source Android camera app built on the **Camera2 API** to capture unprocessed **14/16-bit RAW (`.dng`)** sensor data directly from your device's camera—without multi-frame computational sharpening, HDR tone-mapping, or heavy denoising.
 
-RawCam is built with **Material 3** (including Android Dynamic Color) and is a derivative of [unprocess](https://github.com/reilandeubank/unprocess) by `@reilandeubank`, which itself was based on Google's [Camera2Basic](https://github.com/android/camera-samples/tree/main/Camera2Basic) sample.
+RawCam is based on [unprocess](https://github.com/reilandeubank/unprocess) by `@reilandeubank`, which itself was based on Google's [Camera2Basic](https://github.com/android/camera-samples/tree/main/Camera2Basic) sample.
 
 ---
 
